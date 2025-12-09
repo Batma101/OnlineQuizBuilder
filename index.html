@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Custom Quiz App</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+  
+  h1 {
+    text-align: center;
+    color: white;
+    font-size: 2.5em;
+    margin-bottom: 40px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    font-weight: 700;
+  }
+  
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  .box {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    width: 100%;
+    max-width: 500px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .box:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+  }
+  
+  h2 {
+    color: #667eea;
+    margin-bottom: 15px;
+    font-size: 1.8em;
+    font-weight: 600;
+  }
+  
+  .box > p {
+    color: #666;
+    margin-bottom: 10px;
+    font-size: 0.95em;
+  }
+  
+  pre {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+    font-size: 0.85em;
+    overflow-x: auto;
+    margin-bottom: 15px;
+    color: #333;
+  }
+  
+  textarea {
+    width: 100%;
+    height: 200px;
+    padding: 15px;
+    margin-top: 10px;
+    border-radius: 12px;
+    border: 2px solid #e0e0e0;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    resize: vertical;
+  }
+  
+  textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+  
+  button {
+    display: block;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 30px;
+    margin-top: 20px;
+    width: 100%;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
+  
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+  }
+  
+  button:active {
+    transform: translateY(0);
+  }
+  
+  .question {
+    background: #f8f9fa;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 15px;
+    border-left: 5px solid #667eea;
+    transition: background 0.3s ease;
+  }
+  
+  .question:hover {
+    background: #f0f1f3;
+  }
+  
+  .question p {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 1.1em;
+  }
+  
+  label {
+    display: block;
+    margin-bottom: 10px;
+    cursor: pointer;
+    padding: 12px 15px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    background: white;
+    border: 2px solid #e0e0e0;
+  }
+  
+  label:hover {
+    background: #f8f9fa;
+    border-color: #667eea;
+    transform: translateX(5px);
+  }
+  
+  label.correct {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border: 2px solid #28a745;
+    font-weight: 600;
+  }
+  
+  label.incorrect {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    border: 2px solid #dc3545;
+    font-weight: 600;
+  }
+  
+  input[type="radio"] {
+    margin-right: 10px;
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
+    accent-color: #667eea;
+  }
+  
+  #score {
+    font-weight: 700;
+    margin-top: 25px;
+    font-size: 1.5em;
+    text-align: center;
+    color: #667eea;
+    padding: 20px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    border: 3px solid #667eea;
+  }
+  
+  #returnBtn {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+  }
+  
+  #returnBtn:hover {
+    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.6);
+  }
+  
+  #retakeBtn {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+  }
+  
+  #retakeBtn:hover {
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.6);
+  }
+  
+  #endButtons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  
+  #endButtons button {
+    flex: 1;
+    min-width: 200px;
+  }
+  
+  #quizSection .box {
+    max-width: 900px;
+  }
+  
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 2em;
+    }
+    
+    .box {
+      padding: 20px;
+    }
+    
+    h2 {
+      font-size: 1.5em;
+    }
+  }
+</style>
+</head>
+<body>
+<h1>✨ Custom Quiz Builder</h1>
+
+<div class="container">
+  <!-- Input boxes -->
+  <div class="box">
+    <h2>📝 Enter Questions</h2>
+    <p>Format example:</p>
+    <pre>
+1. What do WLANs use to transmit signals?
+A) Fiber optic cables
+B) RF (radio frequency) waves
+C) Coaxial cables
+D) Twisted pair cables
+2. What does CPU stand for?
+A) Central Process Unit
+B) Central Processing Unit
+C) Computer Personal Unit
+D) Central Processor Utility
+    </pre>
+    <textarea id="questionsInput" placeholder="Paste or type questions here..."></textarea>
+  </div>
+
+  <div class="box">
+    <h2>✅ Enter Correct Answers</h2>
+    <p>Format example:</p>
+    <pre>
+1)B
+2)B
+    </pre>
+    <textarea id="answersInput" placeholder="Enter answers here (e.g., 1)B, 2)A, etc.)"></textarea>
+    <button id="createQuizBtn">🚀 Create Quiz</button>
+  </div>
+</div>
+
+<!-- Quiz Display -->
+<div id="quizSection" style="display:none; margin-top:40px;">
+  <div class="box" style="margin:auto;">
+    <h2>🎯 Take the Quiz</h2>
+    <div id="quiz"></div>
+    <button id="submitBtn">📊 Submit Answers</button>
+    <p id="score"></p>
+    <div id="endButtons" style="display:none;">
+      <button id="retakeBtn">🔄 Retake Quiz</button>
+      <button id="returnBtn">🏠 Return to Homepage</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let quizData = [];
+
+document.getElementById("createQuizBtn").addEventListener("click", () => {
+  const questionsText = document.getElementById("questionsInput").value.trim();
+  const answersText = document.getElementById("answersInput").value.trim();
+
+  if (!questionsText || !answersText) {
+    alert("Please enter both questions and answers!");
+    return;
+  }
+
+  // Parse answers
+  const answerMap = {};
+  answersText.split("\n").forEach(line => {
+    const match = line.match(/^(\d+)\)?\s*([A-D])/i);
+    if (match) answerMap[match[1]] = match[2].toUpperCase();
+  });
+
+  // Split questions by number pattern like "1)", "2)"
+ const questionBlocks = questionsText
+  .split(/\n(?=\d+\.)/) // 👈 split by lines starting with digits followed by a period
+  .map(q => q.trim())
+  .filter(Boolean);
+
+quizData = questionBlocks.map(block => {
+  const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+  const qMatch = lines[0].match(/^\d+\.\s*(.*)/); // 👈 updated to match "1. Question"
+  const question = qMatch ? qMatch[1] : lines[0];
+  const options = lines.slice(1).map(l => l.replace(/^[A-D]\)?\s*/i, ""));
+  const index = lines[0].match(/^(\d+)/)?.[1] || "0";
+  return { question, options, answer: answerMap[index] || "" };
+});
+
+
+  if (quizData.length === 0) {
+    alert("No valid questions found.");
+    return;
+  }
+
+  // Hide builder, show quiz
+  document.querySelector(".container").style.display = "none";
+  document.getElementById("quizSection").style.display = "block";
+  renderQuiz();
+});
+
+function renderQuiz() {
+  const quizContainer = document.getElementById("quiz");
+  quizContainer.innerHTML = "";
+
+  quizData.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.classList.add("question");
+    const qText = document.createElement("p");
+    qText.textContent = `${i + 1}) ${q.question}`;
+    div.appendChild(qText);
+
+    q.options.forEach((opt, j) => {
+      const letter = String.fromCharCode(65 + j);
+      const label = document.createElement("label");
+      label.innerHTML = `
+        <input type="radio" name="q${i}" value="${letter}"> ${letter}) ${opt}
+      `;
+      div.appendChild(label);
+    });
+
+    quizContainer.appendChild(div);
+  });
+}
+
+document.getElementById("submitBtn").addEventListener("click", () => {
+  let score = 0;
+  
+  quizData.forEach((q, i) => {
+    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+    const labels = document.querySelectorAll(`input[name="q${i}"]`);
+    
+    labels.forEach(input => {
+      const label = input.parentElement;
+      label.classList.remove("correct", "incorrect");
+      
+      // Highlight the correct answer in green
+      if (input.value === q.answer) {
+        label.classList.add("correct");
+      }
+      
+      // If user selected this answer and it's wrong, highlight in red
+      if (selected && input === selected && input.value !== q.answer) {
+        label.classList.add("incorrect");
+      }
+    });
+    
+    if (selected && selected.value === q.answer) {
+      score++;
+    }
+  });
+  
+  document.getElementById("score").textContent = `🎉 You scored ${score} / ${quizData.length}!`;
+  
+  // Disable all radio buttons after submission
+  document.querySelectorAll('input[type="radio"]').forEach(input => {
+    input.disabled = true;
+  });
+  
+  // Hide submit button and show end buttons
+  document.getElementById("submitBtn").style.display = "none";
+  document.getElementById("endButtons").style.display = "flex";
+});
+
+document.getElementById("retakeBtn").addEventListener("click", () => {
+  // Clear previous highlighting
+  document.querySelectorAll('label').forEach(label => {
+    label.classList.remove("correct", "incorrect");
+  });
+  
+  // Re-enable all radio buttons
+  document.querySelectorAll('input[type="radio"]').forEach(input => {
+    input.disabled = false;
+    input.checked = false;
+  });
+  
+  // Clear score and show submit button again
+  document.getElementById("score").textContent = "";
+  document.getElementById("submitBtn").style.display = "block";
+  document.getElementById("endButtons").style.display = "none";
+  
+  // Scroll to top of quiz
+  document.getElementById("quizSection").scrollIntoView({ behavior: 'smooth' });
+});
+
+document.getElementById("returnBtn").addEventListener("click", () => {
+  // Reset everything
+  quizData = [];
+  document.getElementById("questionsInput").value = "";
+  document.getElementById("answersInput").value = "";
+  document.getElementById("score").textContent = "";
+  
+  // Show builder, hide quiz
+  document.querySelector(".container").style.display = "flex";
+  document.getElementById("quizSection").style.display = "none";
+  document.getElementById("submitBtn").style.display = "block";
+  document.getElementById("endButtons").style.display = "none";
+});
+</script>
+</body>
+</html>
